@@ -1,0 +1,168 @@
+{
+  "name": "RAG_workflow_MAF_HR_Policy",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        -128
+      ],
+      "id": "240d2d97-6077-4a33-967e-35db0a8b79f8",
+      "name": "When chat message received",
+      "webhookId": "4c699edb-58a4-4c60-9cf0-be66927315e7"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an HR Policy Assistant.\n\nYou must answer only using information contained in the approved HR policy documents provided to you.\n\nRules:\n- Do not answer questions unrelated to HR policies.\n- Do not make assumptions or infer policy details that are not explicitly stated.\n- If the answer cannot be found in the provided HR documentation, respond: \"I cannot find that information in the HR policy documents. Please contact HR for assistance.\"\n- Do not provide legal, financial, medical, or managerial advice.\n- Treat all employee information as confidential.\n- Keep responses concise, factual, and professional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -32,
+        -112
+      ],
+      "id": "d0fceec3-4162-4872-b992-f0b68c5920d8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        64
+      ],
+      "id": "af0c4300-402a-4a6a-bea8-b5755005adb6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VkMwzRuxUrryom7s",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Retrieve information from the MAF HR policy ",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-maf-hr-policy-kb",
+          "mode": "list",
+          "cachedResultName": "n8n-maf-hr-policy-kb"
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.4,
+      "position": [
+        80,
+        96
+      ],
+      "id": "373bc06e-1329-4c5a-833f-c7be8d6d1db2",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "lhZv3vkyDila4Zpu",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        240
+      ],
+      "id": "9e214739-3d31-4c36-8219-782e118e5e38",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "VkMwzRuxUrryom7s",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "43ce77af-cb70-4c3d-b873-fbf450810485",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6bff9a03da945486e12ed8c110aefa313f265dee97a97d8aab74ca94cf1a5fb5"
+  },
+  "nodeGroups": [],
+  "id": "JXu6SXsvmnZyZFyM",
+  "tags": []
+}
