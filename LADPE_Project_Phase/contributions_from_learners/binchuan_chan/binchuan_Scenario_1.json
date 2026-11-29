@@ -49,6 +49,7 @@
       ],
       "id": "af0c4300-402a-4a6a-bea8-b5755005adb6",
       "name": "OpenAI Chat Model",
+      "credentials": {
         "openAiApi": {
           "id": "VkMwzRuxUrryom7s",
           "name": "OpenAI account"
@@ -76,6 +77,7 @@
       ],
       "id": "373bc06e-1329-4c5a-833f-c7be8d6d1db2",
       "name": "Pinecone Vector Store",
+      "credentials": {
         "pineconeApi": {
           "id": "lhZv3vkyDila4Zpu",
           "name": "Pinecone account"
@@ -95,7 +97,7 @@
       ],
       "id": "9e214739-3d31-4c36-8219-782e118e5e38",
       "name": "Embeddings OpenAI",
-   
+      "credentials": {
         "openAiApi": {
           "id": "VkMwzRuxUrryom7s",
           "name": "OpenAI account"
