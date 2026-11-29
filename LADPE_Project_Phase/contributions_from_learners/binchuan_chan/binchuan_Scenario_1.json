@@ -49,7 +49,7 @@
       ],
       "id": "af0c4300-402a-4a6a-bea8-b5755005adb6",
       "name": "OpenAI Chat Model",
-            "openAiApi": {
+        "openAiApi": {
           "id": "VkMwzRuxUrryom7s",
           "name": "OpenAI account"
         }
@@ -95,6 +95,7 @@
       ],
       "id": "9e214739-3d31-4c36-8219-782e118e5e38",
       "name": "Embeddings OpenAI",
+   
         "openAiApi": {
           "id": "VkMwzRuxUrryom7s",
           "name": "OpenAI account"
