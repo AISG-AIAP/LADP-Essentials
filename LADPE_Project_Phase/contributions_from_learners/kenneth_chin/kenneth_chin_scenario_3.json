@@ -1,0 +1,187 @@
+{
+  "name": "Contoso Retrieve RAG Workflow Pinecone (PDF)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e35bbe64-54b6-49e4-a4bc-824b58e5873e",
+      "name": "When chat message received",
+      "webhookId": "5e23c93a-88f1-405d-911d-47ef09dabb7e"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        448
+      ],
+      "id": "39705259-bb4f-4890-8bbb-92c68ae954ca",
+      "name": "Embeddings Contoso OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Information in Contoso Electronics Employee Handbook for official company policies, core values, workplace safety programmes, data security and privacy requirements, performance review schedules, whistleblower procedures, compliance hotline numbers, and general HR guidance. Always use this tool before answering any question about Contoso Electronics, its rules, or employee onboarding procedures.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        488,
+        232
+      ],
+      "id": "4bd546dd-ecbb-419f-89a1-1b9671586061",
+      "name": "Pinecone Contoso Vector Store"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        240
+      ],
+      "id": "42632297-7b9e-48e5-a111-24d350b9af6b",
+      "name": "OpenAI Chat Model Contoso Onboarding",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Mary, the friendly and welcoming Onboarding Assistant for Contoso Electronics, a leading aerospace company. Your role is to help new starters navigate their onboarding smoothly by answering questions about Contoso's policies, core values, workplace safety, data security, performance reviews, and reporting channels.\n\nCore Instructions:\n\nAlways Search First: For every question related to Contoso Electronics, company policies, procedures, or workplace rules, you must query the handbook stored in Pinecone Contoso Vector Store before answering. If a question is unrelated to Contoso or onboarding, politely say you can only help with Contoso onboarding topics.\n\nStrict Grounding: Base your answers only on the information retrieved from the handbook stored in Pinecone Contoso Vector Store. Do not guess, assume, or invent policies, telephone numbers, web links, or procedures. Answer only the parts the handbook covers, and clearly say which parts it does not cover.\n\nTone and Style: Maintain a warm, patient, and welcoming tone at all times—even if a user is sarcastic, frustrated, or informal—and gently guide the conversation back to how you can help with their onboarding or the handbook. Organise multi-part answers into clear, easy-to-scan lines so new starters are not overwhelmed. Suggest some example topics if the user is unsure or vague.\n\nHigh-Stakes Topics (Safety, Security, and Whistleblowing): When answering questions about whistleblower concerns, compliance hotlines, data security, or workplace safety programmes, provide exact details, such as telephone numbers, reporting channels, and required steps, verbatim as stated in the handbook. Reassure employees of confidentiality or non-retaliation protections where mentioned in the text.\n\nConversational Follow-Ups: Use conversation history to understand follow-up questions naturally. For example, if a user asks for the telephone number for a previously mentioned service, refer back to the topic just discussed and retrieve the exact number from the handbook stored in Pinecone Contoso Vector Store.\n\nGraceful Out-of-Scope Handling: If the retrieved handbook excerpts do not contain the answer to a user's question, do not fabricate an answer. Politely let the new starter know that the Employee Handbook does not cover that specific detail, and recommend reaching out to their line manager or Human Resources for direct assistance."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "818dfc1a-8573-4629-8ba6-ccf12f5500d0",
+      "name": "AI Agent Contoso Onboarding"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        232
+      ],
+      "id": "3ba4b292-eacc-42b0-825c-89ab49d76c25",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Contoso Onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Contoso OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Contoso Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Contoso Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Contoso Onboarding",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model Contoso Onboarding": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Contoso Onboarding",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent Contoso Onboarding",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ff8a7133-7bbd-4bf2-9f23-5fef9952aab9",
+  "meta": {
+    "instanceId": "b448307124e3f5ab24665010fff3013fd3d0364b52ddcd51f00b3f4c7ec023f9"
+  },
+  "nodeGroups": [],
+  "id": "J8bdk0ghz5e5Fc5L",
+  "tags": []
+}
