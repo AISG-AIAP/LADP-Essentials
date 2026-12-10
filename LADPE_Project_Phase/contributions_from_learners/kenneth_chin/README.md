@@ -100,7 +100,7 @@ Who were the cast of the Barbie movie?
 I can only help with Contoso onboarding and handbook topics, so I can’t provide the Barbie movie cast. I’d be happy to help with things like workplace safety, data security, company values, performance reviews, or reporting concerns.
 
 **Note:**
-The response showed raceful handling of questions not covered in the handbook.
+The response showed graceful handling of questions not covered in the handbook.
 
 **Question 5:
 How do I report a whistleblower concern? What channels are available, and what is the Compliance Hotline number?
