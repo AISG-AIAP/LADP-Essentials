@@ -102,7 +102,7 @@ I can only help with Contoso onboarding and handbook topics, so I can’t provid
 **Note:**
 The response showed graceful handling of questions not covered in the handbook.
 
-**Question 5:
+**Question 5:**
 How do I report a whistleblower concern? What channels are available, and what is the Compliance Hotline number?
 
 **Response:**
