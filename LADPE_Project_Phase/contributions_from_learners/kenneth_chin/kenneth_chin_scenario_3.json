@@ -17,7 +17,6 @@
     },
     {
       "parameters": {
-        "model": "text-embedding-3-large",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
@@ -27,14 +26,7 @@
         448
       ],
       "id": "39705259-bb4f-4890-8bbb-92c68ae954ca",
-      "name": "Embeddings Contoso OpenAI",
-      "credentials": {
-        "openAiApi": {
-          "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
-        }
-      }
+      "name": "Embeddings Contoso OpenAI"
     },
     {
       "parameters": {
@@ -47,14 +39,14 @@
           "cachedResultName": "",
           "cachedResultUrl": ""
         },
-        "topK": 5,
+        "topK": 10,
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
       "typeVersion": 1.3,
       "position": [
-        488,
-        232
+        496,
+        240
       ],
       "id": "4bd546dd-ecbb-419f-89a1-1b9671586061",
       "name": "Pinecone Contoso Vector Store"
@@ -81,9 +73,8 @@
       "name": "OpenAI Chat Model Contoso Onboarding",
       "credentials": {
         "openAiApi": {
-          "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
+          "id": "qP5ACPYRSN6wqThl",
+          "name": "OpenAI account"
         }
       }
     },
@@ -107,8 +98,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.4,
       "position": [
-        360,
-        232
+        368,
+        240
       ],
       "id": "3ba4b292-eacc-42b0-825c-89ab49d76c25",
       "name": "Simple Memory"
@@ -177,8 +168,9 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ff8a7133-7bbd-4bf2-9f23-5fef9952aab9",
+  "versionId": "b2122cd1-2c0a-43c1-b8d3-d81445a28a90",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "b448307124e3f5ab24665010fff3013fd3d0364b52ddcd51f00b3f4c7ec023f9"
   },
   "nodeGroups": [],
