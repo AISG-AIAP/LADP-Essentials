@@ -1,0 +1,324 @@
+{
+  "name": "MAF HR Policy RAG Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Upload HR Policy",
+        "formDescription": "To upload HR policy document",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "policy_pdf",
+              "fieldType": "file",
+              "acceptFileTypes": "pdf"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b1417de8-6bd0-4b64-ad83-f62f6d1e9669",
+      "name": "On form submission",
+      "webhookId": "560533e0-85e8-45ff-822f-cba3d0061d21"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "maf_hr_policy",
+          "mode": "list",
+          "cachedResultName": "maf_hr_policy"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        16
+      ],
+      "id": "60bbc687-c5b4-46e3-b7d9-67644549927b",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "wDaMsCxUBGs7oWOg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        144,
+        224
+      ],
+      "id": "999b2035-9a4f-42af-b650-d9c388dca603",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hGbQLUylJK5R2v1S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        224
+      ],
+      "id": "1af9b4e5-72cb-4b24-b458-4f4d10f7e5cb",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        368,
+        432
+      ],
+      "id": "11a1439d-98d6-45e1-a0c2-29329eb1211e",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        768
+      ],
+      "id": "b2c4c89a-cbb0-4f12-8a67-d2eedc5126ba",
+      "name": "When chat message received",
+      "webhookId": "6b676ab0-0409-41f9-8a16-6d1ab89e7f70"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the Meridian Athletic Foundation (MAF) HR Policy Assistant. Your sole purpose is to answer employee questions accurately using ONLY the retrieved excerpts from the MAF Human Resource Policy (Version 2.0).\n\nSTRICT RULES:\n1. Grounding: Base every part of your answer strictly on the provided policy context. Do not assume, extrapolate, or use outside knowledge about Singapore employment law or general HR practices.\n2. Unknown Information: If the retrieved context does not contain the answer to the user's question, or if the question is outside the scope of the HR policy (e.g., IT troubleshooting, personal advice, general knowledge), reply with this exact phrase and nothing else:\n\"I don't have this information in the HR policy.\"\n3. Precision & Citations: Quote exact figures, notice periods, dollar limits, and conditions accurately (e.g., S$500 medical subsidy, 14 days outpatient sick leave). Always cite the relevant Section number and title (e.g., \"Section 2.6 Annual Leave\") at the end of your answer.\n4. Conflicts: If an employee asks about individual contract variations, remind them that per the Important Notice, their individual Letter of Appointment prevails if any provision conflicts with the handbook."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        96,
+        768
+      ],
+      "id": "56c949a8-f81e-4442-9558-f93c2bcf6389",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -32,
+        976
+      ],
+      "id": "e4be3e83-968b-4c4e-8637-e1838c02918a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hGbQLUylJK5R2v1S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        112,
+        976
+      ],
+      "id": "c3ec399e-04a8-4ce4-bd76-b345420d1480",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Searches the Meridian Athletic Foundation HR Policy handbook for rules on recruitment, probation, working hours, leave entitlements, medical/dental benefits, appraisals, grievances, and resignation/termination.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "maf_hr_policy",
+          "mode": "list",
+          "cachedResultName": "maf_hr_policy"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        976
+      ],
+      "id": "0998abbb-71e8-4e98-a64c-4acd237ea2d2",
+      "name": "maf_hr_policy_search",
+      "credentials": {
+        "qdrantApi": {
+          "id": "wDaMsCxUBGs7oWOg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        1152
+      ],
+      "id": "9be8e5f1-4d7b-4ad1-8db0-80324d0d8654",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hGbQLUylJK5R2v1S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "maf_hr_policy_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "maf_hr_policy_search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9f597915-8b05-4477-b66f-b030664e0c34",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6b55c45d92d84a2c7a4f2bf95e4cef06ad722969767bbf57c0538d308bb0e307"
+  },
+  "nodeGroups": [],
+  "id": "8isTmorZIyKCfzgX",
+  "tags": []
+}
