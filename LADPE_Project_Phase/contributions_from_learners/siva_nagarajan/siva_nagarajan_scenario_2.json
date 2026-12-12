@@ -1,0 +1,542 @@
+{
+  "name": "Investment Climate Research Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "id": "81721989-4297-4d34-8c3a-a17b025f03ae",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -400,
+        -192
+      ],
+      "webhookId": "05e4cea1-7f0b-4717-8f66-51da00a9e3af"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "a5a6400a-1fc7-4011-ae98-5f3043b5484b",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        64
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "yRNY1tRBNsy3QuTP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a data analyst. Review  {{ $json.output.reviewed_query }} and:\n\n1. Identify the key aspects from  {{ $json.output.reviewed_query }}\n2. Identify specific requirements to be met  {{ $json.output.reviewed_query }}\n3. Identify regulatory support available based on  {{ $json.output.reviewed_query }}\n4. Identify other important considerations for the given topic from  {{ $json.output.reviewed_query }}"
+        }
+      },
+      "id": "72f7cabd-65b0-4931-a483-13bc6b615815",
+      "name": "Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "ae6fab7a-7cc8-4bb0-967e-7e7fc50e2c46",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        32
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "yRNY1tRBNsy3QuTP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"analysis\": {\n    \"key_points\": [\n      {\n        \"id\": \"kp-1\",\n        \"title\": \"Key Point 1: Singapore's Investment Climate is Business-Friendly\",\n        \"text\": \"Singapore has a well-established and business-friendly investment climate, with a strong focus on innovation and entrepreneurship.\",\n        \"source\": \"Section 1: Overview of Singapore's Investment Environment\"\n      },\n      {\n        \"id\": \"kp-2\",\n        \"title\": \"Key Point 2: Regulatory Requirements are Key\",\n        \"text\": \"Foreign companies operating in Singapore must comply with the Companies Act and the Securities and Futures Act.\",\n        \"source\": \"Section 2: Key Regulatory Requirements\"\n      },\n      {\n        \"id\": \"kp-3\",\n        \"title\": \"Key Point 3: Tax Incentives are Available\",\n        \"text\": \"Singapore offers various tax incentives to encourage foreign investment and innovation.\",\n        \"source\": \"Section 3: Tax Incentives\"\n      }\n    ],\n    \"recommendations\": [\n      {\n        \"id\": \"rec-1\",\n        \"title\": \"Recommendation 1: Register Your Company in Singapore\",\n        \"text\": \"Registering your company in Singapore can provide access to a skilled and business-friendly workforce, as well as a favorable tax environment.\",\n        \"source\": \"Section 1: Overview of Singapore's Investment Environment\"\n      },\n      {\n        \"id\": \"rec-2\",\n        \"title\": \"Recommendation 2: Comply with Regulatory Requirements\",\n        \"text\": \"Complying with Singapore's regulatory requirements is essential to avoid penalties and reputational damage.\",\n        \"source\": \"Section 2: Key Regulatory Requirements\"\n      },\n      {\n        \"id\": \"rec-3\",\n        \"title\": \"Recommendation 3: Take Advantage of Tax Incentives\",\n        \"text\": \"Singapore offers various tax incentives to encourage foreign investment and innovation.\",\n        \"source\": \"Section 3: Tax Incentives\"\n      }\n    ]\n  }\n}"
+      },
+      "id": "2bdee656-9e8a-498e-afb8-daa28c45062a",
+      "name": "Structured Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a comprehensive report on: {{ $('Retriever Agent').item.json.output.topic }}\n\nUse this research data:\n{{ JSON.stringify($('Retriever Agent').item.json.output, null, 2) }}\n\nAnd this analysis:\n{{ JSON.stringify($json.output, null, 2) }}\n\nGenerate a professional business report (500-700 words).",
+        "options": {
+          "systemMessage": "You are a professional report writer. Create a well-structured business report using:\n- The original research findings\n- The analytical insights provided\n\nFormat the report with:\n1. Executive Summary (2-3 sentences)\n2. Key Findings (bullet points)\n3. Detailed Analysis (2-3 paragraphs)\n4. Recommendations (3-5 actionable items)\n5. Sources\n\nKeep the tone professional but accessible.\n\nUse clear headers and formatting."
+        }
+      },
+      "id": "1457b8f9-1a69-4397-9997-6ac8550559e8",
+      "name": "Report Writing Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "48eb7735-872b-4d6c-a637-0d3cee52e376",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        48
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "yRNY1tRBNsy3QuTP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "={{ $json.output }}\n\nIs this report looking good, answer with \"Y\" or \"N\", or type what needs to change. ",
+        "options": {
+          "memoryConnection": true
+        }
+      },
+      "id": "52b4c462-404c-48f1-8b01-f4c083191285",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1168,
+        -176
+      ],
+      "webhookId": "5647ecb5-7451-43ad-a5aa-da07694507e0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "66f81c3f-b387-482c-81b6-7463ae5792ec",
+              "leftValue": "={{ ['yes', 'y', 'ok', 'okay', 'approve', 'approved', 'good'].includes(String($json.chatInput || '').trim().toLowerCase().replace(/[.!]+$/, '')) }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "548b712f-9634-41a4-a382-6bd4ae76ccea",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1392,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "folderId": "1VLTjwv7r1IqI8I3-9hMeVygY1t4d9mOH",
+        "title": "=Singapore Investment Climate - Report {{ $now.toFormat('yyyy-MM-dd') }}"
+      },
+      "id": "36249671-76ec-4c32-a836-364b4967fc23",
+      "name": "Create a document",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        -272
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "o9VYnIyAZkOJu1J0",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Report Writing Agent').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "id": "29e35c1e-6022-4b18-a648-d96f3c1eb74f",
+      "name": "Update a document",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        -272
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "o9VYnIyAZkOJu1J0",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        288
+      ],
+      "id": "82e40d26-cf02-457c-8b01-79b33e3620da",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Review the query carefully : {{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a specialized retriever agent. \n\nYour job is to retrieve relevant documents using the SIC vector store tool\n\nYou need to carefully review the user's request, break it up into distinct parts that are to be checked for retrieval \n\nCall the SIC vector store tool for retrieval and check the retrieved sections against user's request and perform multiple calls to the SIC vector store tool as required and ensure all relevant sections are retrieved to address the user's query. \n\nOnce the relevant sections are retrieved output a structured summary of the \n\n1. sections / source retrieved    \n2. retrieved facts\n3. cross-references found (links to other sections retrieved). \n4. references of the retrieved sections. \n\n"
+        }
+      },
+      "id": "3ee3a439-7bbd-4338-8980-439ffc248b5a",
+      "name": "Retriever Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        320
+      ],
+      "id": "4d73a8f6-337f-464b-8944-b45fbfccb96c",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "yRNY1tRBNsy3QuTP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Retrieve relevant sections from the Singapore Investment Climate document store as per the input request",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "Singapore Investment Climate Research",
+          "mode": "list",
+          "cachedResultName": "Singapore Investment Climate Research"
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        -96,
+        80
+      ],
+      "id": "7d6821ab-3b09-4816-a6c6-5685216e31d2",
+      "name": "SIC Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "PMCycDmxTsSxCEbe",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"Title\": \"Title of the document\",\n  \"sections\": [\n    {\n      \"id\": \"section-1\",\n      \"title\": \"Section 1: Overview of Singapore's Investment Environment\",\n      \"text\": \"Singapore has a well-established and business-friendly investment climate, with a strong focus on innovation and entrepreneurship.\",\n      \"reference\": \"page 10-20 of the Singapore Investment Climate Statement Document\"\n    },\n    {\n      \"id\": \"section-2\",\n      \"title\": \"Section 2: Key Regulatory Requirements\",\n      \"text\": \"Foreign companies operating in Singapore must comply with the Companies Act and the Securities and Futures Act.\",\n      \"reference\": \"page 10-20 of the Singapore Investment Climate Statement Document\"\n    },\n    {\n      \"id\": \"section-3\",\n      \"title\": \"Section 3: Tax Incentives\",\n      \"text\": \"Singapore offers various tax incentives to encourage foreign investment and innovation.\",\n      \"reference\": \"page 10-20 of the Singapore Investment Climate Statement Document\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        -16
+      ],
+      "id": "571a866e-08af-43e0-8e05-45efca99c7fd",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Retriever Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Retriever Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Report Writing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Writing Agent": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Report Writing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report Writing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Report Writing Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Retriever Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Analyst Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retriever Agent": {
+      "main": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "SIC Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SIC Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "Retriever Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Retriever Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "317fc263-f5a7-4b6e-8735-fae1f2806bc3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb30e75c8bf85c7864eb41f824e62b8f081ce2f47408777418b73cbb47be0409"
+  },
+  "nodeGroups": [],
+  "id": "WKgCvfhPkmTMPeCv",
+  "tags": []
+}
