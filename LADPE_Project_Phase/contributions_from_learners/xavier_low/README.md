@@ -36,12 +36,12 @@ The guardrail blocked legitimate HR questions because it also flagged anything o
 
 The agent sometimes answered from general knowledge instead of the policy.  I made tool use mandatory in the system prompt. I added a fixed fallback sentence and a rule not to infer or fill gaps. 
 
-![Workflow image](image.png)
+![Workflow image](conversations/image.png)
 
-![Successful interaction](image-1.png)
+![Successful interaction](conversations/image-1.png)
 
-![Successful interaction 2](image-5.png)
+![Successful interaction 2](conversations/image-5.png)
 
-![irrelevant messages or unable to match the query to what is found in the vector storage](image-3.png)
+![irrelevant messages or unable to match the query to what is found in the vector storage](conversations/image-3.png)
 
-![guard rails for prompt injection](image-4.png)
+![guard rails for prompt injection](conversations/image-4.png)
