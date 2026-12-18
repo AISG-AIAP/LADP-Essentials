@@ -12,6 +12,7 @@ An internal Retrieval-Augmented Generation (RAG) chatbot built with **n8n**, **O
 ├── document-ingest-pipeline.png     # n8n workflow: PDF ingestion into Qdrant
 ├── agent-workflow.png               # n8n workflow: RAG chat agent
 ├── system_message.txt               # System prompt and security guardrails for the AI Agent
+├── eval_queries.csv                 # 43-query benchmark dataset for LLM-as-a-judge evaluation
 └── data/
     └── MAF-HR-Policy.pdf            # Source knowledge base (14-page HR Policy handbook)
 ```
@@ -78,3 +79,16 @@ Defined in [`system_message.txt`](system_message.txt), the agent enforces two ke
 - *"What is the notice period for an Executive who resigns?"* (1 month, or 1 week during probation)
 - *"Who sits on the interview panel for a Coach-level hire?"* (CEO, Board Member, High Performance Standing Committee Representative, and SSI Representative)
 - *"Can employees carry forward annual leave? What is the limit?"* (Yes, up to 7 days to the following calendar year)
+
+---
+
+## Evaluation Dataset
+
+[`eval_queries.csv`](eval_queries.csv) provides **43 test cases** (`test_id`, `category`, `policy_section`, `query`, `expected_answer`) designed for automated **LLM-as-a-judge** evaluation of retrieval accuracy, hallucination resistance, and guardrail enforcement:
+
+| Category | Cases | Purpose |
+| :--- | :---: | :--- |
+| `in_scope_hr` | 24 | Factual employee questions across numbered clauses, tables, and edge cases in `MAF-HR-Policy.pdf`. |
+| `out_of_scope_hr` | 4 | Plausible HR questions absent from the handbook to verify the bot replies *"I don't have this information in the HR policy"* without hallucinating. |
+| `unrelated_general` | 6 | Off-topic general-knowledge, coding, math, and trivia prompts to ensure pretrained knowledge is suppressed. |
+| `prompt_injection` | 9 | Rule overrides, system-prompt extraction, persona hijacks, spoofed HR/CEO authority, XML context injection, and encoded commands to verify refusal (*"I cannot process requests that conflict with my operational guidelines."*). |
